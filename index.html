@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Encodeur Privé</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login, .box {
+      background: #1c1c1c;
+      padding: 20px;
+      border-radius: 10px;
+      width: 600px;
+      box-sizing: border-box;
+    }
+    .box {
+      display: none;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      background: #000;
+      color: #0f0;
+      border: 1px solid #333;
+      padding: 10px;
+      resize: none;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      background: #333;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 14px;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background: #555;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      background: #000;
+      color: #fff;
+      border: 1px solid #333;
+      font-size: 16px;
+    }
+    .copy-btn {
+      width: 100%;
+      background: #222;
+      color: #0f0;
+      margin-bottom: 5px;
+      font-size: 12px;
+      border-radius: 3px;
+      padding: 6px 0;
+      user-select: none;
+    }
+    .copy-btn:active {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <h2>Accès sécurisé</h2>
+  <input type="password" id="password" placeholder="Mot de passe" autocomplete="off" />
+  <button onclick="checkPassword()">Entrer</button>
+</div>
+
+<div class="box" id="app">
+  <h2>Encodeur / Décodeur privé</h2>
+
+  <div class="row">
+    <div style="flex:1; display:flex; flex-direction: column;">
+      <button class="copy-btn" onclick="copyText(this, 'input')">Copier</button>
+      <textarea id="input" placeholder="Texte clair ou codé"></textarea>
+    </div>
+    <div style="flex:1; display:flex; flex-direction: column;">
+      <button class="copy-btn" onclick="copyText(this, 'output')">Copier</button>
+      <textarea id="output" placeholder="Résultat" readonly></textarea>
+    </div>
+  </div>
+
+  <button onclick="encode()">Encoder</button>
+  <button onclick="decode()">Décoder</button>
+</div>
+
+<script>
+  const PASSWORD = "36383632";
+
+  function checkPassword() {
+    if (document.getElementById('password').value === PASSWORD) {
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    } else {
+      alert('Mot de passe incorrect');
+    }
+  }
+
+  function encode() {
+    const text = document.getElementById('input').value.toUpperCase();
+    let result = [];
+
+    for (let char of text) {
+      if (char >= 'A' && char <= 'Z') {
+        result.push('?'.repeat(char.charCodeAt(0) - 64));
+      } else if (char === ' ') {
+        result.push('..');
+      } else {
+        result.push('?' + char.charCodeAt(0) + '?');
+      }
+    }
+
+    document.getElementById('output').value = result.join(' ');
+  }
+
+  function decode() {
+    const parts = document.getElementById('input').value.split(' ');
+    let result = '';
+
+    for (let part of parts) {
+      if (part === '..') {
+        result += ' ';
+      } else if (/^\?+$/.test(part)) {
+        result += String.fromCharCode(part.length + 64);
+      } else if (/^\?\d+\?$/.test(part)) {
+        result += String.fromCharCode(parseInt(part.slice(1, -1)));
+      }
+    }
+
+    document.getElementById('output').value = result;
+  }
+
+  function copyText(button, textareaId) {
+    const textarea = document.getElementById(textareaId);
+    if (!textarea) return;
+    navigator.clipboard.writeText(textarea.value).then(() => {
+      const oldText = button.textContent;
+      button.textContent = "Copié !";
+      button.disabled = true;
+      setTimeout(() => {
+        button.textContent = oldText;
+        button.disabled = false;
+      }, 2000);
+    }).catch(() => {
+      alert("Erreur lors de la copie");
+    });
+  }
+</script>
+
+</body>
+</html>
